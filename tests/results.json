@@ -1,0 +1,26 @@
+[
+  {
+    "viewport": "desktop",
+    "width": 1440,
+    "height": 900,
+    "webgl": false,
+    "interaction_tests": "passed",
+    "page_errors": []
+  },
+  {
+    "viewport": "iphone11-size",
+    "width": 414,
+    "height": 896,
+    "webgl": false,
+    "interaction_tests": "passed",
+    "page_errors": []
+  },
+  {
+    "viewport": "iphone13mini-size",
+    "width": 375,
+    "height": 812,
+    "webgl": false,
+    "interaction_tests": "passed",
+    "page_errors": []
+  }
+]
