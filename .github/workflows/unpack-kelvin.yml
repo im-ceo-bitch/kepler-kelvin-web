@@ -1,0 +1,163 @@
+name: Unpack Kelvin ZIP
+on:
+  push:
+    paths:
+      - 'kepler-kelvin-web-*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: kelvin-web-production
+  cancel-in-progress: false
+
+jobs:
+  unpack:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and extract release
+        id: extract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, stat, tempfile, zipfile
+          from pathlib import Path, PurePosixPath
+
+          root = Path.cwd().resolve()
+          archives = sorted(root.glob('kepler-kelvin-web-*.zip'))
+          if len(archives) != 1 or not archives[0].is_file() or archives[0].is_symlink():
+              raise SystemExit('Expected exactly one regular kepler-kelvin-web-*.zip in repo root')
+          archive = archives[0]
+          if any(ord(c) < 32 for c in archive.name):
+              raise SystemExit('Unsafe archive filename')
+          allowed_files = {'package.json', 'package-lock.json', 'README.md', 'build.mjs',
+                           'wrangler.jsonc', '.gitignore', '.gitattributes', 'LICENSE', 'LICENSE.md'}
+          allowed_dirs = {'src', 'public', 'tests', 'assets'}
+          junk = {'__MACOSX', '.DS_Store', 'Thumbs.db', 'desktop.ini', '__pycache__', 'node_modules'}
+          required = {'package.json', 'build.mjs', 'src/index.html', 'src/style.css',
+                      'src/engine.js', 'wrangler.jsonc'}
+          with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(archive) as z:
+              stage = Path(temp)
+              entries = []
+              for info in z.infolist():
+                  name = info.filename
+                  raw = name.rstrip('/')
+                  if not raw or any(ord(c) < 32 for c in raw) or '\\' in raw or ':' in raw or any(p in ('', '.', '..') for p in raw.split('/')):
+                      raise SystemExit(f'Unsafe archive path: {name!r}')
+                  p = PurePosixPath(raw)
+                  if p.is_absolute():
+                      raise SystemExit(f'Absolute path: {name!r}')
+                  if any(x in junk or x.startswith('._') or x.endswith('.pyc') for x in p.parts):
+                      continue
+                  mode = stat.S_IFMT(info.external_attr >> 16)
+                  if mode not in (0, stat.S_IFREG, stat.S_IFDIR) or info.flag_bits & 1:
+                      raise SystemExit(f'Unsupported entry: {name!r}')
+                  entries.append((info, p))
+              if len(entries) > 20000 or sum(i.file_size for i, _ in entries) > 512 * 1024**2:
+                  raise SystemExit('Archive exceeds safety limit')
+              # Allow either root-level project files or one enclosing project folder.
+              paths = {str(p) for i, p in entries if not i.is_dir()}
+              wrapper = None
+              if 'package.json' not in paths:
+                  tops = {p.parts[0] for i, p in entries if not i.is_dir()}
+                  if len(tops) == 1 and f'{next(iter(tops))}/package.json' in paths:
+                      wrapper = next(iter(tops))
+              seen = set()
+              for info, p in entries:
+                  parts = p.parts[1:] if wrapper else p.parts
+                  if wrapper and p.parts[0] != wrapper:
+                      raise SystemExit('Unexpected archive layout')
+                  if not parts:
+                      if info.is_dir():
+                          continue
+                      raise SystemExit('Invalid project wrapper')
+                  if parts[0] not in allowed_dirs and not (len(parts) == 1 and parts[0] in allowed_files and not info.is_dir()):
+                      raise SystemExit(f'Unexpected project path: {p}')
+                  if any(x.startswith('.') for x in parts if x not in ('.gitignore', '.gitattributes')):
+                      raise SystemExit(f'Hidden or protected path: {p}')
+                  if info.is_dir():
+                      continue
+                  rel = Path(*parts)
+                  if rel.as_posix() in seen:
+                      raise SystemExit(f'Duplicate archive entry: {p}')
+                  seen.add(rel.as_posix())
+                  dest = stage / rel
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  with z.open(info) as src, dest.open('xb') as out:
+                      shutil.copyfileobj(src, out)
+              if not required.issubset(seen):
+                  raise SystemExit(f'Missing project files: {sorted(required-seen)}')
+              # Static-site scope only. Do not allow ZIP releases to reconfigure backend resources.
+              cfg = json.loads((stage/'wrangler.jsonc').read_text())
+              if cfg.get('name') != 'kepler-kelvin-web' or cfg.get('assets', {}).get('directory') != './public':
+                  raise SystemExit('Unexpected Worker name or assets directory')
+              if set(cfg) - {'name', 'compatibility_date', 'assets', 'routes', 'workers_dev'} or set(cfg['assets']) != {'directory'}:
+                  raise SystemExit('Unsupported Wrangler configuration; review workflow before adding backend bindings')
+              cfg['routes'] = [{'pattern': 'kelvin.ac', 'custom_domain': True}]
+              cfg['workers_dev'] = False
+              (stage/'wrangler.jsonc').write_text(json.dumps(cfg, indent=2)+'\n')
+              # Overlay only verified release paths; never delete unrelated repository files.
+              for rel in sorted(seen):
+                  dest = root / rel
+                  if any(x.is_symlink() for x in (dest, *dest.parents) if x != root.parent):
+                      raise SystemExit(f'Symlink destination: {rel}')
+                  if dest.exists() and not dest.is_file():
+                      raise SystemExit(f'File conflict: {rel}')
+              for rel in sorted(seen):
+                  dest = root / rel
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copyfile(stage/rel, dest)
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print(f'archive={archive.name}', file=output)
+          PY
+      - name: Build and verify before committing
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f package-lock.json ]]; then npm ci; else
+            node -e 'const p=require("./package.json"); if(Object.keys(p.dependencies||{}).length||Object.keys(p.devDependencies||{}).length) throw Error("package-lock.json required")'
+          fi
+          npm run build
+          test -s public/index.html
+          node --check src/engine.js
+      - name: Remove consumed ZIP, commit and push
+        id: commit
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.extract.outputs.archive }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          rm -- "$ARCHIVE"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Stage only project files and the consumed archive, not unrelated artifacts.
+          git add -A -- "$ARCHIVE" src public package.json build.mjs wrangler.jsonc
+          for p in tests assets package-lock.json README.md .gitignore .gitattributes LICENSE LICENSE.md; do
+            if [[ -e "$p" ]] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A -- "$p"; fi
+          done
+          git commit -m "chore: unpack ${ARCHIVE}"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: unpack
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy-kelvin.yml
+    with:
+      commit_sha: ${{ needs.unpack.outputs.sha }}
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

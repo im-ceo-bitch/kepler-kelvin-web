@@ -1,0 +1,62 @@
+name: Deploy Kelvin Web to Cloudflare
+on:
+  workflow_call:
+    inputs:
+      commit_sha:
+        required: true
+        type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      # Manual deploy shares the unpack workflow lock; called job uses a distinct lock.
+      group: ${{ inputs.commit_sha && format('kelvin-called-{0}', github.run_id) || 'kelvin-web-production' }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.commit_sha || github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate target and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(kepler-kelvin-web-*.zip)
+          if (( ${#archives[@]} )); then echo 'Unpacked release required first'; exit 1; fi
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const c=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
+          if(c.name!=='kepler-kelvin-web'||c.assets?.directory!=='./public'||Object.keys(c.assets).length!==1||c.workers_dev!==false||c.routes?.length!==1||c.routes[0].pattern!=='kelvin.ac'||c.routes[0].custom_domain!==true||Object.keys(c).some(k=>!['name','compatibility_date','assets','routes','workers_dev'].includes(k))) throw Error('Unexpected deployment configuration');
+          JS
+          if [[ -f package-lock.json ]]; then npm ci; else
+            node -e 'const p=require("./package.json"); if(Object.keys(p.dependencies||{}).length||Object.keys(p.devDependencies||{}).length) throw Error("package-lock.json required")'
+          fi
+          npm run build
+          test -s public/index.html
+          node --check src/engine.js
+      - name: Deploy static Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.jsonc
+      - name: Deployment summary
+        run: |
+          echo '### Kelvin Web deployed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Target: https://kelvin.ac' >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: $(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
