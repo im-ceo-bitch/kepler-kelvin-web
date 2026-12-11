@@ -1,0 +1,26 @@
+[
+  {
+    "width": 320,
+    "navigation": "animated open and close",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "navigation": "animated open and close",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 768,
+    "navigation": "animated open and close",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "navigation": "desktop",
+    "overflow": "none",
+    "errors": []
+  }
+]
