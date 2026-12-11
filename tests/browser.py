@@ -1,29 +1,26 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json
-p=Path(__file__).resolve().parents[1]/'public/index.html'
-results=[]
+import json, os
+root=Path(__file__).resolve().parents[1]; html=(root/'public/index.html').read_text(); results=[]
 with sync_playwright() as w:
- browser=w.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
- for label,width,height in [('desktop',1440,900),('iphone11-size',414,896),('iphone13mini-size',375,812)]:
-  page=browser.new_page(viewport={'width':width,'height':height},color_scheme='dark',device_scale_factor=1)
-  errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
-  page.set_content(p.read_text(),wait_until="load");page.wait_for_timeout(1300)
-  assert page.locator('.hero h1').is_visible();assert page.locator('section[data-scene]').count()==7
-  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  webgl=page.locator('.ambient').evaluate("e=>e.classList.contains('webgl')")
-  page.screenshot(path=f'/mnt/data/kelvin-{label}.png')
-  page.locator('#hero-forma').click(force=True);assert page.locator('#hero-forma').get_attribute('data-emotion')=='happy'
-  page.locator('#play').click();assert page.locator('#tour-stop').is_visible();page.keyboard.press('Escape');assert page.locator('#tour-stop').count()==0
-  page.locator('#theme').click();page.locator('#theme').click();assert page.locator('html').get_attribute('data-theme')=='light'
-  page.locator('#theme').click();assert page.locator('html').get_attribute('data-theme')=='dark'
-  page.locator('#task-run').scroll_into_view_if_needed();page.locator('#task-run').click();page.wait_for_function("document.querySelector('#task-percent').textContent==='100%'");assert page.locator('#task-steps .done').count()==4
-  page.locator('.emotion-controls [data-emotion=thinking]').click();assert page.locator('#lab-forma').get_attribute('data-emotion')=='thinking'
-  page.locator('#motion-toggle').click();assert page.locator('html').evaluate("e=>e.classList.contains('reduce-motion')")
-  page.evaluate('window.scrollTo(0,0)');page.wait_for_timeout(400)
-  if label=='desktop':page.screenshot(path='/mnt/data/kelvin-fullpage.png',full_page=True)
-  assert not errors,errors
-  results.append({'viewport':label,'width':width,'height':height,'webgl':webgl,'interaction_tests':'passed','page_errors':errors})
-  page.close()
- browser.close()
-print(json.dumps(results,indent=2))
+ b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox'])
+ for width,height in [(320,740),(390,844),(768,1024),(1440,900)]:
+  page=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1,reduced_motion='reduce'); errors=[]; remote=[]
+  page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda req:remote.append(req.url) if req.url.startswith(('https:','http:')) else None)
+  page.set_content(html,wait_until='load');assert page.locator('#launch').count()==0
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+  assert page.evaluate("typeof document.querySelector('#forma').contentWindow.kelvinFormaUpdate==='function'")
+  page.wait_for_function("typeof document.querySelector('#lab-forma').contentWindow.kelvinFormaUpdate==='function'")
+  if width<=950:
+   page.locator('.menu').click();assert page.locator('#drawer').is_visible();page.locator('#drawer a[href="#demo"]').click();assert not page.locator('#drawer').is_visible()
+  for i in range(3):
+   page.locator(f'[data-example="{i}"]').click();page.wait_for_selector('.credential');assert page.locator(f'[data-example="{i}"]').get_attribute('aria-pressed')=='true';assert page.locator('.mask').inner_text()=='••••'
+  page.locator('[data-pose="thinking"]').click();assert page.locator('#lab-label').inner_text()=='Размышление';page.locator('[data-color="#8148D0"]').click();assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#8148D0'
+  page.locator('.faq summary').first.click();assert page.locator('.faq details').first.get_attribute('open') is not None
+  assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),width
+  assert not remote,remote;assert not errors,errors
+  if width in (390,1440):
+   page.locator('[data-color="#3067EF"]').click();page.evaluate('window.scrollTo({top:0,behavior:"instant"})');page.screenshot(path=f'/mnt/data/kelvin-web-v1-{width}.png')
+  results.append({'width':width,'height':height,'reduced_motion':'pass','demo':'3/3','forma_bridge':'pass','palette':'pass','faq':'pass','overflow':'none','remote_requests':len(remote),'errors':errors});page.close()
+ p=b.new_page(viewport={'width':390,'height':844});p.set_content(html,wait_until='load');p.wait_for_timeout(1500);assert p.locator('#launch').count()==0;p.locator('[data-example="0"]').click();p.wait_for_selector('.credential');results.append({'normal_motion_splash_and_demo':'pass'});b.close()
+(root/'tests/results.json').write_text(json.dumps(results,indent=2)+'\n');print(json.dumps(results,indent=2))

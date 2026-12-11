@@ -1,26 +1,53 @@
 [
   {
-    "viewport": "desktop",
+    "width": 320,
+    "height": 740,
+    "reduced_motion": "pass",
+    "demo": "3/3",
+    "forma_bridge": "pass",
+    "palette": "pass",
+    "faq": "pass",
+    "overflow": "none",
+    "remote_requests": 0,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "height": 844,
+    "reduced_motion": "pass",
+    "demo": "3/3",
+    "forma_bridge": "pass",
+    "palette": "pass",
+    "faq": "pass",
+    "overflow": "none",
+    "remote_requests": 0,
+    "errors": []
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "reduced_motion": "pass",
+    "demo": "3/3",
+    "forma_bridge": "pass",
+    "palette": "pass",
+    "faq": "pass",
+    "overflow": "none",
+    "remote_requests": 0,
+    "errors": []
+  },
+  {
     "width": 1440,
     "height": 900,
-    "webgl": false,
-    "interaction_tests": "passed",
-    "page_errors": []
+    "reduced_motion": "pass",
+    "demo": "3/3",
+    "forma_bridge": "pass",
+    "palette": "pass",
+    "faq": "pass",
+    "overflow": "none",
+    "remote_requests": 0,
+    "errors": []
   },
   {
-    "viewport": "iphone11-size",
-    "width": 414,
-    "height": 896,
-    "webgl": false,
-    "interaction_tests": "passed",
-    "page_errors": []
-  },
-  {
-    "viewport": "iphone13mini-size",
-    "width": 375,
-    "height": 812,
-    "webgl": false,
-    "interaction_tests": "passed",
-    "page_errors": []
+    "normal_motion_splash_and_demo": "pass"
   }
 ]

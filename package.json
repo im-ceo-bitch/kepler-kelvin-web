@@ -1,1 +1,10 @@
-{"name":"kepler-kelvin-web","version":"0.1.0","private":true,"type":"module","scripts":{"build":"node build.mjs","preview":"python3 -m http.server 8787 --directory public"}}
+{
+  "name": "kepler-kelvin-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "python3 -m http.server 8787 --directory public"
+  }
+}
