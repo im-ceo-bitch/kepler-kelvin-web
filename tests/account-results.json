@@ -1,0 +1,74 @@
+[
+  {
+    "page": "account",
+    "width": 320,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "security-center",
+    "width": 320,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "status",
+    "width": 320,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "account",
+    "width": 390,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "security-center",
+    "width": 390,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "status",
+    "width": 390,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "account",
+    "width": 768,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "security-center",
+    "width": 768,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "status",
+    "width": 768,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "account",
+    "width": 1440,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "security-center",
+    "width": 1440,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  },
+  {
+    "page": "status",
+    "width": 1440,
+    "result": "pass",
+    "network": "offline mocked API, inlined CSS/JS harness; production CSP not exercised"
+  }
+]

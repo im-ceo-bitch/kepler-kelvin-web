@@ -1,0 +1,110 @@
+[
+  {
+    "page": "trust",
+    "width": 320,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "privacy",
+    "width": 320,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "disclosure",
+    "width": 320,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "trust",
+    "width": 390,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "privacy",
+    "width": 390,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "disclosure",
+    "width": 390,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "trust",
+    "width": 768,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "privacy",
+    "width": 768,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "disclosure",
+    "width": 768,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "trust",
+    "width": 1440,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "privacy",
+    "width": 1440,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  },
+  {
+    "page": "disclosure",
+    "width": 1440,
+    "overflow": "none",
+    "page_errors": [],
+    "external_requests": [],
+    "csp": "source verified; inline visual harness",
+    "local_assets": "loaded"
+  }
+]

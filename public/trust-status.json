@@ -1,0 +1,24 @@
+{
+  "documentation_version": "1.0",
+  "web_version": "1.5.0",
+  "date": "2026-12-11",
+  "scope": "partial iOS source inspection and public website documentation; not production verification",
+  "assurance": {
+    "source_review": "partial",
+    "full_dataflow_review": "not_completed",
+    "independent_audit": "not_confirmed",
+    "production_ios_verification": "not_confirmed",
+    "incident_report": "not_published",
+    "disclosure_contact": "not_published"
+  },
+  "vault_sync": "optional in inspected code",
+  "ai_metadata": "may be transmitted",
+  "secret_values": "excluded from candidate schema; full paths not verified",
+  "web_account": {
+    "adapter": "provided separately; deployment unverified",
+    "google": "requires callback configuration and deployment",
+    "apple": "not configured",
+    "vault_access": "not implemented in web adapter",
+    "status": "manual point-in-time check; deployment unverified"
+  }
+}

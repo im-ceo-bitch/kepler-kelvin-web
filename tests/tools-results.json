@@ -1,0 +1,50 @@
+[
+  {
+    "width": 320,
+    "local_generation": "pass",
+    "strength": "pass",
+    "breach_found_clear_failure": "mock pass",
+    "request_only_prefix": "pass",
+    "pagehide_clear": "pass",
+    "no_storage_api": "static pass",
+    "harness": "offline inline; CSP static; SHA1 Node",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 390,
+    "local_generation": "pass",
+    "strength": "pass",
+    "breach_found_clear_failure": "mock pass",
+    "request_only_prefix": "pass",
+    "pagehide_clear": "pass",
+    "no_storage_api": "static pass",
+    "harness": "offline inline; CSP static; SHA1 Node",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 768,
+    "local_generation": "pass",
+    "strength": "pass",
+    "breach_found_clear_failure": "mock pass",
+    "request_only_prefix": "pass",
+    "pagehide_clear": "pass",
+    "no_storage_api": "static pass",
+    "harness": "offline inline; CSP static; SHA1 Node",
+    "overflow": "none",
+    "errors": []
+  },
+  {
+    "width": 1440,
+    "local_generation": "pass",
+    "strength": "pass",
+    "breach_found_clear_failure": "mock pass",
+    "request_only_prefix": "pass",
+    "pagehide_clear": "pass",
+    "no_storage_api": "static pass",
+    "harness": "offline inline; CSP static; SHA1 Node",
+    "overflow": "none",
+    "errors": []
+  }
+]

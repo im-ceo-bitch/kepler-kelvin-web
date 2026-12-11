@@ -1,0 +1,42 @@
+[
+  {
+    "width": 320,
+    "scenarios": 5,
+    "confirmation_cancel_reset": "pass",
+    "forma": "pass",
+    "storage": "no storage APIs in UI",
+    "external_requests": 0,
+    "overflow": "none",
+    "page_errors": []
+  },
+  {
+    "width": 390,
+    "scenarios": 5,
+    "confirmation_cancel_reset": "pass",
+    "forma": "pass",
+    "storage": "no storage APIs in UI",
+    "external_requests": 0,
+    "overflow": "none",
+    "page_errors": []
+  },
+  {
+    "width": 768,
+    "scenarios": 5,
+    "confirmation_cancel_reset": "pass",
+    "forma": "pass",
+    "storage": "no storage APIs in UI",
+    "external_requests": 0,
+    "overflow": "none",
+    "page_errors": []
+  },
+  {
+    "width": 1440,
+    "scenarios": 5,
+    "confirmation_cancel_reset": "pass",
+    "forma": "pass",
+    "storage": "no storage APIs in UI",
+    "external_requests": 0,
+    "overflow": "none",
+    "page_errors": []
+  }
+]
