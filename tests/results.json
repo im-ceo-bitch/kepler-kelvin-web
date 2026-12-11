@@ -49,5 +49,8 @@
   },
   {
     "normal_motion_splash_and_demo": "pass"
+  },
+  {
+    "security_page": "pass"
   }
 ]
