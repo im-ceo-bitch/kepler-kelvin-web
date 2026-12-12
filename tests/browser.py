@@ -12,7 +12,7 @@ with sync_playwright() as w:
   assert page.evaluate("typeof document.querySelector('#forma').contentWindow.kelvinFormaUpdate==='function'")
   page.wait_for_function("typeof document.querySelector('#lab-forma').contentWindow.kelvinFormaUpdate==='function'")
   if width<=1100:
-   page.locator('.menu').click();assert page.locator('#drawer').is_visible();page.locator('#drawer a[href="#vault"]').click();assert not page.locator('#drawer').is_visible()
+   page.locator('.menu').click();assert page.locator('#drawer').is_visible();page.locator('#drawer a[href="#demo"]').click();assert not page.locator('#drawer').is_visible()
   for i in range(3):
    page.locator(f'[data-example="{i}"]').click();page.wait_for_selector('.credential');assert page.locator(f'[data-example="{i}"]').get_attribute('aria-pressed')=='true';assert page.locator('.mask').inner_text()=='••••'
   page.locator('[data-pose="thinking"]').click();assert page.locator('#lab-label').inner_text()=='Размышление';page.locator('[data-color="#7948C5"]').click();assert page.evaluate("getComputedStyle(document.querySelector('.lab')).getPropertyValue('--lab-accent').trim()")=='#7948C5';assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()")=='#7948C5'
